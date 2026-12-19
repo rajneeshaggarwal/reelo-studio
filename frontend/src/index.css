@@ -1,0 +1,218 @@
+:root {
+  /* Dark editor theme */
+  --rail: #17141f;
+  --panel: #241f30;
+  --panel-2: #2e2840;
+  --surface: #1d1928;
+  --border: #3a3350;
+  --purple: #7c5cfc;
+  --purple-hover: #8f72ff;
+  --pink: #e255a0;
+  --text: #f3f1f8;
+  --text-muted: #a59fb8;
+  --text-dim: #7a738f;
+  --danger: #ff5c7a;
+  --success: #45d6a3;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+
+  color-scheme: dark;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica,
+    Arial, sans-serif;
+  color: var(--text);
+  background: var(--rail);
+  /* Crisper, lighter glyph rendering — the biggest "sleek" win. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--rail);
+  color: var(--text);
+}
+
+a {
+  color: var(--purple);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--purple-hover);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--panel-2);
+  transition: background 0.15s ease, border-color 0.15s ease,
+    transform 0.05s ease;
+}
+.btn:hover {
+  background: var(--border);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--purple), var(--pink));
+  border-color: transparent;
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+  background: linear-gradient(135deg, var(--purple), var(--pink));
+}
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border);
+}
+.btn-ghost:hover {
+  background: var(--panel);
+}
+.btn-danger {
+  background: transparent;
+  border-color: transparent;
+  color: var(--danger);
+}
+.btn-danger:hover {
+  background: rgba(255, 92, 122, 0.12);
+}
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* ---- Forms ---- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field label {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.input,
+.select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 14px;
+  width: 100%;
+}
+.input:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--purple);
+}
+
+/* ---- Misc helpers ---- */
+.muted {
+  color: var(--text-muted);
+}
+.dim {
+  color: var(--text-dim);
+}
+.row {
+  display: flex;
+  align-items: center;
+}
+.spacer {
+  flex: 1;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.chip {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.chip.active {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+}
+
+.progress {
+  height: 8px;
+  width: 100%;
+  background: var(--surface);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--purple), var(--pink));
+  transition: width 0.25s ease;
+}
+
+/* Floating clip preview shown while dragging a timeline clip toward the AI chat. */
+@keyframes assistGhostIn {
+  from { opacity: 0; transform: translate(14px, 22px) scale(0.9); }
+  to { opacity: 1; }
+}
+.assist-drag-ghost {
+  animation: assistGhostIn 130ms ease-out;
+}
+
+/* Pulsing halo on the AI chat drop overlay while a clip hovers it. */
+@keyframes assistDropPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 92, 252, 0); }
+  50% { box-shadow: 0 0 0 6px rgba(124, 92, 252, 0.18); }
+}
+.assist-drop-card {
+  animation: assistDropPulse 1.4s ease-in-out infinite;
+}

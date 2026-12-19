@@ -1,0 +1,30 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:reelo-test;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  h2:
+    console:
+      enabled: false
+
+app:
+  storage:
+    root: target/test-storage
+  cors:
+    allowed-origins: "http://localhost:5173"
+  security:
+    session-ttl: 1h
+    max-failed-logins: 3
+    lockout-duration: 1m
+    bcrypt-strength: 4
+    # 32 ASCII bytes "0123456789abcdef0123456789abcdef" in base64 (test-only key).
+    secret-key: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
+
+logging:
+  level:
+    root: WARN
+    com.reelo: INFO
+    org.springframework.test: WARN

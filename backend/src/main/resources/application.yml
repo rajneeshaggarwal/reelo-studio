@@ -1,0 +1,96 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: reelo-backend
+  datasource:
+    url: jdbc:h2:file:./data/reelo;AUTO_SERVER=TRUE
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  h2:
+    console:
+      # Disabled by default: the H2 console bypasses the application's API RBAC.
+      # Set H2_CONSOLE_ENABLED=true only for local debugging.
+      enabled: ${H2_CONSOLE_ENABLED:false}
+      path: /h2-console
+  servlet:
+    multipart:
+      max-file-size: 2GB
+      max-request-size: 2GB
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: false
+
+app:
+  security:
+    # Opaque session tokens live in HttpOnly cookies. TTL and lockout are configurable.
+    session-ttl: ${REELO_SESSION_TTL:8h}
+    cookie-name: REELO_SESSION
+    cookie-secure: ${REELO_COOKIE_SECURE:false}
+    max-failed-logins: ${REELO_MAX_FAILED_LOGINS:5}
+    lockout-duration: ${REELO_LOCKOUT_DURATION:15m}
+    # BCrypt work factor for stored passwords (12 is a strong production default).
+    bcrypt-strength: ${REELO_BCRYPT_STRENGTH:12}
+    # Optional base64-encoded 32-byte AES key for provider credentials at rest.
+    # When blank, a random key is generated at storage/.reelo-master.key (0600).
+    secret-key: ${REELO_SECRET_KEY:}
+  storage:
+    # Root directory for media, thumbnails and exports (relative to where the app is run)
+    root: ../storage
+  ffmpeg:
+    # Path to the ffmpeg / ffprobe binaries. Override if not on PATH, e.g. /opt/homebrew/bin/ffmpeg
+    ffmpeg-path: ffmpeg
+    ffprobe-path: ffprobe
+  cors:
+    allowed-origins: "http://localhost:5173"
+  stock:
+    # Free Pexels API key for the Content tab (https://www.pexels.com/api/).
+    # Can also be set per-instance from the UI (Settings provider "pexels") or the
+    # PEXELS_API_KEY env var. Leave blank to disable stock search.
+    pexels-key: ${PEXELS_API_KEY:}
+    # Free Jamendo client id for stock music (https://devportal.jamendo.com/).
+    # Also settable from the UI (Settings provider "jamendo") or JAMENDO_CLIENT_ID.
+    jamendo-key: ${JAMENDO_CLIENT_ID:}
+  captions:
+    # Speech-to-text engine for auto-captions. Point at a Whisper-style CLI that
+    # writes an .srt (whisper.cpp `whisper-cli`, or openai-whisper `whisper`).
+    # If blank, one is auto-detected on PATH; if none, captions report unavailable.
+    whisper-path: ${WHISPER_PATH:}
+    whisper-model: base   # whisper.cpp: a model .bin path; openai-whisper: a model name
+  matting:
+    # rembg CLI for AI background removal (Content/Properties "Remove background").
+    # Install: python3 -m venv ~/.reelo-venv && ~/.reelo-venv/bin/pip install "rembg[cli]"
+    # then set this to ~/.reelo-venv/bin/rembg (or put rembg on PATH). Blank = disabled.
+    rembg-path: ${REMBG_PATH:}
+
+logging:
+  level:
+    com.reelo: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: Reelo
+    edition: Enterprise
+    version: 0.2.0
