@@ -11,7 +11,7 @@ observability so it can be operated inside an organization.
 
 ## Demo walkthrough
 
-[![Reelo Studio UI walkthrough — click to play the MP4](docs/demo.gif)](docs/demo.mp4)
+[![Reelo Studio UI walkthrough — click to play the MP4](docs/walkthrough.gif)](docs/walkthrough.mp4)
 
 ▶ **Animated walkthrough — click the preview to open the MP4.** An 18-second,
 silent screen recording captured from Reelo Studio running in the Docker image:
