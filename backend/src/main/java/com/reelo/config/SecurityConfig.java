@@ -16,7 +16,8 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
@@ -71,7 +72,13 @@ public class SecurityConfig {
                 .formLogin(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
                 .requestCache(AbstractHttpConfigurer::disable)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // Sessions are opaque tokens resolved by ApiAuthFilter, not servlet sessions.
+                // Suppress SessionManagementFilter's default post-authentication CSRF rotation:
+                // it mistook every token-authenticated request for a new login and expired our
+                // readable REELO_CSRF cookie after the first successful mutation.
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                        .sessionAuthenticationStrategy(new NullAuthenticatedSessionStrategy()))
                 .headers(headers -> headers
                         .frameOptions(frame -> frame.deny())
                         .referrerPolicy(referrer -> referrer
@@ -94,7 +101,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         // The SPA shell contains no workspace data; every API call it makes is authorized.
-                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/assets/**",
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/favicon.svg", "/assets/**",
                                 "/templates", "/editor/**", "/admin").permitAll()
                         .requestMatchers("/api/auth/logout", "/api/auth/password").authenticated()
                         .requestMatchers("/api/admin/**", "/api/settings/**", "/api/oauth/**", "/actuator/**")
@@ -110,7 +117,11 @@ public class SecurityConfig {
                         .accessDeniedHandler((req, res, e) ->
                                 writeError(res, mapper, HttpServletResponse.SC_FORBIDDEN,
                                         "Forbidden", "You do not have permission to perform this action")))
-                .addFilterBefore(new ApiAuthFilter(authService, cookieName), UsernamePasswordAuthenticationFilter.class)
+                // Resolve the session after SessionManagementFilter so it never mistakes a
+                // token-authenticated request for a fresh interactive login (which would run
+                // session-fixation handling and expire REELO_CSRF). Authentication is still
+                // established before ExceptionTranslationFilter and AuthorizationFilter.
+                .addFilterBefore(new ApiAuthFilter(authService, cookieName), AuthorizationFilter.class)
                 .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class);
         return http.build();
     }

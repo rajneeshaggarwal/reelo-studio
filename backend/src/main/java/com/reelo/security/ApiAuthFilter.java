@@ -6,6 +6,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
@@ -33,7 +34,10 @@ public class ApiAuthFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String token = tokenFrom(request);
-        if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+        var existing = SecurityContextHolder.getContext().getAuthentication();
+        // This filter runs after AnonymousAuthenticationFilter (and therefore after
+        // SessionManagementFilter), so replace the anonymous placeholder, not a real login.
+        if (token != null && (existing == null || existing instanceof AnonymousAuthenticationToken)) {
             auth.authenticate(token).ifPresent(user -> {
                 var authority = new SimpleGrantedAuthority("ROLE_" + user.role().name());
                 var authentication = UsernamePasswordAuthenticationToken.authenticated(
