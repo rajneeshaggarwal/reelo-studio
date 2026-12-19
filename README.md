@@ -1,5 +1,7 @@
 # Reelo — Enterprise Edition
 
+[![CI](https://github.com/rajneeshaggarwal/reelo-studio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rajneeshaggarwal/reelo-studio/actions/workflows/ci.yml)
+
 A self-hosted, team-ready browser video editor. Reelo combines a multi-track video
 editing workspace with identity, role-based access control, auditability,
 encryption of provider credentials at rest, hardened HTTP sessions and
@@ -29,6 +31,7 @@ it is not a recording of a customer workspace.
 ```
 reelo-studio/
 ├── API_CONTRACT.md        # REST contract
+├── .github/workflows/     # CI: backend tests, frontend build, Docker smoke test
 ├── scripts/               # one-command local start + test helpers
 ├── docs/                  # animated UI walkthrough (MP4 + inline GIF preview)
 ├── backend/               # Spring Boot app (port 8080)
@@ -217,6 +220,20 @@ Postgres/Flyway migrations, object storage, antivirus scanning of uploads, email
 notifications, distributed rate limiting and load/penetration testing. The CSP
 allows inline styles/scripts because the existing React UI and Vite dev tooling use
 them. H2 is a local file database and not a clustered production database.
+
+## License
+
+Released under the [MIT License](./LICENSE). Copyright © 2026 Rajneesh Kumar Aggarwal.
+You may use, modify, distribute and commercialize the software subject to
+including the copyright notice and permission notice.
+
+## Continuous integration
+
+Every push and pull request to `main` runs [GitHub Actions CI](./.github/workflows/ci.yml):
+
+- **Backend tests** — Java 21, `mvn clean verify` (security lifecycle, real-HTTP CSRF cookie flow, encryption-at-rest tests)
+- **Frontend build** — Node 22, `npm ci` and strict TypeScript + Vite production build
+- **Docker image & smoke test** — builds the production image, starts it, waits for a healthy actuator status, verifies the bundled SPA and protected API, confirms ffmpeg is present and the runtime is non-root
 
 ## Manual API examples (curl)
 
