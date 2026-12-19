@@ -9,21 +9,28 @@ observability so it can be operated inside an organization.
 - **Frontend** — React 18 + Vite + TypeScript.
 - **Video manipulation** — `ffmpeg` / `ffprobe` (probing, thumbnails, timeline export).
 
-## Demo export
+## Demo walkthrough
 
-[![Reelo rendered MP4 preview](docs/demo.gif)](docs/demo.mp4)
+[![Reelo Studio UI walkthrough — click to play the MP4](docs/demo.gif)](docs/demo.mp4)
 
-▶ **Click the preview to open the MP4.** This is the actual file exported by Reelo
-Studio running in the Docker image: a one-second synthetic smoke-test clip
-(H.264 video + AAC audio, 854×480, 30 fps) used to verify the end-to-end upload,
-timeline compilation and `ffmpeg` render pipeline. The GIF is an inline preview
-generated from the same MP4 for GitHub's README viewer.
+▶ **Animated walkthrough — click the preview to open the MP4.** An 18-second,
+silent screen recording captured from Reelo Studio running in the Docker image:
+
+1. Sign in to the workspace as an administrator
+2. Open a project from the dashboard
+3. Play a three-track timeline — animated preview, caption overlay and moving playhead
+4. Open **Administration** to review users, roles and the audit trail
+
+The inline animated GIF (1000×625, ~2.2 MB) is generated from the MP4
+(1440×900 H.264, ~600 KB) so it plays directly on GitHub. The demo uses sample
+projects, synthetic animated footage and demo users created through the public API;
+it is not a recording of a customer workspace.
 
 ```
 reelo-studio/
 ├── API_CONTRACT.md        # REST contract
 ├── scripts/               # one-command local start + test helpers
-├── docs/                  # rendered demo MP4 and inline GIF preview
+├── docs/                  # animated UI walkthrough (MP4 + inline GIF preview)
 ├── backend/               # Spring Boot app (port 8080)
 ├── frontend/              # React + Vite app (port 5173)
 └── storage/               # runtime data: DB, media, encrypted settings (created at runtime)
@@ -110,9 +117,9 @@ cd /path/to/reelo-studio
 
 This runs Maven tests against an in-memory H2 database and a temporary test
 storage directory (`backend/target/test-storage`), then type-checks and builds the
-frontend. Expected: `BUILD SUCCESS`, 3 test classes passing, Vite production build
-successful. (The backend suite contains three test classes: the enterprise security
-lifecycle integration test plus two encryption-at-rest tests.)
+frontend. Expected: `BUILD SUCCESS`, 4 test classes passing, Vite production build
+successful. The backend suite covers the enterprise security lifecycle, a real-HTTP
+consecutive-mutation CSRF cookie test, and two encryption-at-rest tests.
 
 ## Run with Docker
 
