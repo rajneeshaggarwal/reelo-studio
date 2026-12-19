@@ -103,6 +103,65 @@ frontend. Expected: `BUILD SUCCESS`, 3 test classes passing, Vite production bui
 successful. (The backend suite contains three test classes: the enterprise security
 lifecycle integration test plus two encryption-at-rest tests.)
 
+## Run with Docker
+
+The multi-stage [Dockerfile](./Dockerfile) builds the React frontend, bundles it into
+the Spring Boot executable jar, and runs everything as a single non-root service.
+The runtime image includes `ffmpeg`/`ffprobe` and DejaVu fonts for rendering. No
+Node, Java, Maven or Vite process is needed at runtime, and the browser uses one
+origin on port 8080.
+
+### Build and run with Docker
+
+```bash
+docker build -t reelo-studio:latest .
+
+docker run -d \
+  --name reelo-studio \
+  -p 8080:8080 \
+  -v reelo-data:/app/data \
+  -v reelo-storage:/app/storage \
+  reelo-studio:latest
+```
+
+Open **http://localhost:8080** and complete the first-run administrator setup.
+If port 8080 is already in use, publish another host port, e.g. `-p 8081:8080`.
+
+```bash
+docker ps --filter name=reelo-studio
+docker logs -f reelo-studio
+curl http://localhost:8080/actuator/health
+docker stop reelo-studio && docker rm reelo-studio
+```
+
+- **Database:** `/app/data` → named volume `reelo-data` (H2 file database).
+- **Media, exports, settings and key:** `/app/storage` → named volume `reelo-storage`.
+- **Non-root:** runtime process is UID/GID `10001` (`reelo`).
+- **Health check:** `GET /actuator/health` every 30 seconds inside the container.
+- **Same origin:** the SPA is served at `/`, with deep links like `/admin` and
+  `/editor/{id}` forwarded to `index.html`; API remains under `/api`.
+
+### Or run with Docker Compose
+
+```bash
+docker compose up --build -d     # http://localhost:8080
+docker compose ps
+docker compose logs -f reelo
+docker compose down              # keeps named volumes and data
+# docker compose down -v         # also deletes payload/media volumes
+```
+
+For a production/staging deployment behind an HTTPS reverse proxy, keep a fixed
+`REELO_SECRET_KEY` in a secret manager and pass it as an environment variable (do
+not regenerate it on each container replacement, or previously stored provider
+credentials become unrecoverable), set `REELO_COOKIE_SECURE=true`, and back up
+both volumes. Without `REELO_SECRET_KEY`, a random key is generated once inside
+`/app/storage` and reused across restarts as long as that volume is preserved.
+
+The image bundles ffmpeg and fonts. Optional macOS `say` voiceovers are unavailable
+on Linux; optional Whisper captions and `rembg` matting require their extra CLI
+tools to be installed/configured separately.
+
 ## Configuration (environment variables)
 
 | Variable | Default | Purpose |
@@ -113,7 +172,7 @@ lifecycle integration test plus two encryption-at-rest tests.)
 | `REELO_MAX_FAILED_LOGINS` | `5` | Failures before temporary lockout. |
 | `REELO_LOCKOUT_DURATION` | `15m` | Lockout length (clamped to max 24h). |
 | `REELO_BCRYPT_STRENGTH` | `12` | BCrypt work factor. |
-| `APP_STORAGE_ROOT` | `../storage` (from backend dir) | Runtime storage root for DB, media, exports, settings and key file. |
+| `APP_STORAGE_ROOT` | `../storage` (from backend dir); `/app/storage` in Docker | Runtime storage root for media, exports, encrypted settings and key file. |
 | `H2_CONSOLE_ENABLED` | `false` | Keep disabled in production; H2 console bypasses API RBAC if enabled. |
 | `app.cors.allowed-origins` / `APP_CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | Explicit comma-separated origin allow-list. Wildcards are rejected because credentials are enabled. |
 

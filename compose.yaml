@@ -1,0 +1,22 @@
+services:
+  reelo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: reelo-studio:local
+    container_name: reelo-studio
+    ports:
+      - "${REELO_PORT:-8080}:8080"
+    environment:
+      # Optional. When blank, the app generates a persisted key under /app/storage.
+      # In production supply a fixed base64 32-byte key from a secret manager.
+      REELO_SECRET_KEY: "${REELO_SECRET_KEY:-}"
+      REELO_COOKIE_SECURE: "${REELO_COOKIE_SECURE:-false}"
+    volumes:
+      - reelo-data:/app/data
+      - reelo-storage:/app/storage
+    restart: unless-stopped
+
+volumes:
+  reelo-data:
+  reelo-storage:

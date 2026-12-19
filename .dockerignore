@@ -1,0 +1,29 @@
+# Version control and local tooling
+.git
+.gitignore
+.idea
+.vscode
+**/.DS_Store
+
+# Dependencies and build outputs are recreated inside the multi-stage build
+**/node_modules
+**/target
+**/dist
+**/dist-ssr
+**/*.log
+npm-debug.log*
+
+# Never bake local runtime state, databases, credentials or encryption keys into an image
+storage
+backend/data
+**/data
+*.mv.db
+*.trace.db
+*.key
+settings.json
+.env
+.env.*
+
+# Local docs/scripts not needed by the image build
+scripts
+API_CONTRACT.md

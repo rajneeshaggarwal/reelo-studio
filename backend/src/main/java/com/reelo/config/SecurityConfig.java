@@ -93,6 +93,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/status", "/api/auth/login", "/api/auth/setup").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/error").permitAll()
+                        // The SPA shell contains no workspace data; every API call it makes is authorized.
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/assets/**",
+                                "/templates", "/editor/**", "/admin").permitAll()
                         .requestMatchers("/api/auth/logout", "/api/auth/password").authenticated()
                         .requestMatchers("/api/admin/**", "/api/settings/**", "/api/oauth/**", "/actuator/**")
                                 .hasRole("ADMIN")
