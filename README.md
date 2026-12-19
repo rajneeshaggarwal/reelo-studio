@@ -6,9 +6,8 @@ A self-hosted browser video editor for small teams. Reelo combines a multi-track
 editing workspace with user accounts, role-based access, audit logging, encrypted
 provider credentials and optional AI helpers.
 
-> **Project status:** early-stage and under active development. It is suitable for
-> local use, demos, learning and small private team pilots — not a production-ready
-> SaaS or a certified compliance product. Feedback and contributions are welcome.
+> **Project status:** It is suitable for local use, demos, learning and small private
+> team pilots — not a production-ready SaaS or a certified compliance product. 
 
 - **Backend** — Java 17+ / Spring Boot 3.3, Spring Security, H2 (file) database, Actuator/Prometheus, `ffmpeg` for rendering.
 - **Frontend** — React 18 + Vite + TypeScript.
