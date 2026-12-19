@@ -9,10 +9,21 @@ observability so it can be operated inside an organization.
 - **Frontend** — React 18 + Vite + TypeScript.
 - **Video manipulation** — `ffmpeg` / `ffprobe` (probing, thumbnails, timeline export).
 
+## Demo export
+
+[![Reelo rendered MP4 preview](docs/demo.gif)](docs/demo.mp4)
+
+▶ **Click the preview to open the MP4.** This is the actual file exported by Reelo
+Studio running in the Docker image: a one-second synthetic smoke-test clip
+(H.264 video + AAC audio, 854×480, 30 fps) used to verify the end-to-end upload,
+timeline compilation and `ffmpeg` render pipeline. The GIF is an inline preview
+generated from the same MP4 for GitHub's README viewer.
+
 ```
 reelo-studio/
 ├── API_CONTRACT.md        # REST contract
 ├── scripts/               # one-command local start + test helpers
+├── docs/                  # rendered demo MP4 and inline GIF preview
 ├── backend/               # Spring Boot app (port 8080)
 ├── frontend/              # React + Vite app (port 5173)
 └── storage/               # runtime data: DB, media, encrypted settings (created at runtime)
