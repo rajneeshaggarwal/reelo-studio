@@ -1,4 +1,4 @@
-# Reelo
+# Reelo Studio
 
 [![CI](https://github.com/rajneeshaggarwal/reelo-studio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rajneeshaggarwal/reelo-studio/actions/workflows/ci.yml)
 
