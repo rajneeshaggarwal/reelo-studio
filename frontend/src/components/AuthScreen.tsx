@@ -51,7 +51,7 @@ export default function AuthScreen({ apiError }: { apiError?: string | null }) {
               </svg>
             </span>
             <span style={styles.brandName}>Reelo</span>
-            <span style={styles.edition}>ENTERPRISE</span>
+            <span style={styles.edition}>SELF-HOSTED</span>
           </div>
           <h1 style={styles.heroTitle}>Video editing,<br />under your control.</h1>
           <p style={styles.heroText}>

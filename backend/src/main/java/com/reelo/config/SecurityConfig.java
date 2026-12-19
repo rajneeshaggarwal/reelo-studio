@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Enterprise baseline:
+ * Application security baseline:
  *  - deny-by-default authorization with ADMIN / EDITOR / VIEWER RBAC
  *  - opaque, revocable sessions in HttpOnly cookies (no server JSESSIONID)
  *  - cookie-authenticated mutations require the X-CSRF-Token double-submit value

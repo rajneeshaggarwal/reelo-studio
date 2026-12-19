@@ -29,13 +29,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /**
- * End-to-end verification of the enterprise controls: first-run bootstrap, session
+ * End-to-end verification of the access and security controls: first-run bootstrap, session
  * cookies, CSRF, RBAC, lockout, revocation, encrypted settings and audit trails.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-class EnterpriseSecurityIntegrationTest {
+class SecurityLifecycleIntegrationTest {
 
     private static final String ADMIN_EMAIL = "admin@example.com";
     private static final String ADMIN_PASSWORD = "Reelo#Admin2026!";
@@ -57,7 +57,7 @@ class EnterpriseSecurityIntegrationTest {
     }
 
     @Test
-    void enterpriseSecurityLifecycle() throws Exception {
+    void securityLifecycle() throws Exception {
         // --- Public surface, hardening headers and unauthenticated denial ---
         mvc.perform(get("/api/auth/status"))
                 .andExpect(status().isOk())

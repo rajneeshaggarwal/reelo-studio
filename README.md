@@ -1,11 +1,14 @@
-# Reelo — Enterprise Edition
+# Reelo
 
 [![CI](https://github.com/rajneeshaggarwal/reelo-studio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rajneeshaggarwal/reelo-studio/actions/workflows/ci.yml)
 
-A self-hosted, team-ready browser video editor. Reelo combines a multi-track video
-editing workspace with identity, role-based access control, auditability,
-encryption of provider credentials at rest, hardened HTTP sessions and
-observability so it can be operated inside an organization.
+A self-hosted browser video editor for small teams. Reelo combines a multi-track
+editing workspace with user accounts, role-based access, audit logging, encrypted
+provider credentials and optional AI helpers.
+
+> **Project status:** early-stage and under active development. It is suitable for
+> local use, demos, learning and small private team pilots — not a production-ready
+> SaaS or a certified compliance product. Feedback and contributions are welcome.
 
 - **Backend** — Java 17+ / Spring Boot 3.3, Spring Security, H2 (file) database, Actuator/Prometheus, `ffmpeg` for rendering.
 - **Frontend** — React 18 + Vite + TypeScript.
@@ -13,7 +16,7 @@ observability so it can be operated inside an organization.
 
 ## Demo walkthrough
 
-[![Reelo Studio UI walkthrough — click to play the MP4](docs/walkthrough.gif)](docs/walkthrough.mp4)
+[![Reelo Studio UI walkthrough — click to play the MP4](docs/reelo-demo.gif)](docs/reelo-demo.mp4)
 
 ▶ **Animated walkthrough — click the preview to open the MP4.** An 18-second,
 silent screen recording captured from Reelo Studio running in the Docker image:
@@ -23,7 +26,7 @@ silent screen recording captured from Reelo Studio running in the Docker image:
 3. Play a three-track timeline — animated preview, caption overlay and moving playhead
 4. Open **Administration** to review users, roles and the audit trail
 
-The inline animated GIF (1000×625, ~2.2 MB) is generated from the MP4
+The inline animated GIF (1000×625, ~2.5 MB) is generated from the MP4
 (1440×900 H.264, ~600 KB) so it plays directly on GitHub. The demo uses sample
 projects, synthetic animated footage and demo users created through the public API;
 it is not a recording of a customer workspace.
@@ -39,7 +42,7 @@ reelo-studio/
 └── storage/               # runtime data: DB, media, encrypted settings (created at runtime)
 ```
 
-## Enterprise controls added
+## Access and security features
 
 | Area | What is implemented |
 |---|---|
@@ -53,13 +56,13 @@ reelo-studio/
 | Transport & headers | JSON 401/403 instead of redirects, explicit credentialed CORS allow-list, CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, Referrer-Policy, Permissions-Policy, HSTS on HTTPS. H2 console disabled by default. |
 | Observability | Spring Boot Actuator health, info, metrics and Prometheus scrape endpoint. `/actuator/health` is public (status only); other endpoints require an ADMIN session. |
 | Error handling | Validation/auth/conflict errors return structured 4xx responses; unexpected exceptions are logged server-side and returned as a generic message without stack traces or internals. |
-| Quality | Backend unit + end-to-end security integration tests (`EnterpriseSecurityIntegrationTest`, `EncryptionServiceTest`) and frontend strict TypeScript production build. |
+| Quality | Backend unit and end-to-end security tests, CSRF regression coverage and a frontend strict TypeScript production build. |
 
 ## Run locally
 
 Prerequisites: JDK 17+ (21 recommended), Maven 3.9+, Node 18+ with npm, and
 optionally `ffmpeg`/`ffprobe` on `PATH`. `ffmpeg` is optional for the
-enterprise/security checks; real media probing, thumbnails and exports need it.
+security checks; real media probing, thumbnails and exports need it.
 
 The helper scripts use `JAVA_HOME`, `java` and `mvn` from your environment. They
 also recognize a standalone toolchain under `~/Documents/Tools` (override with
@@ -96,7 +99,7 @@ characters containing uppercase, lowercase, a number and a symbol, e.g.
 > If upgrading an existing installation, all previous projects remain; the first
 > user created becomes ADMIN and can open them.
 
-## How to verify each enterprise feature
+## How to verify access and security features
 
 1. **Authentication gate** — Before setup, open http://localhost:8080/api/projects directly: JSON `401`. The UI only shows the auth screen. After setup, reload: still signed in via the HttpOnly `REELO_SESSION` cookie (visible in browser DevTools → Network → `Set-Cookie`; not readable by JavaScript).
 2. **RBAC & user provisioning** — As admin, open **Administration** in the sidebar → **Add user**, create one `EDITOR` and one `VIEWER` (passwords must pass the policy). Sign out, sign in as each:
@@ -121,7 +124,7 @@ cd /path/to/reelo-studio
 This runs Maven tests against an in-memory H2 database and a temporary test
 storage directory (`backend/target/test-storage`), then type-checks and builds the
 frontend. Expected: `BUILD SUCCESS`, 4 test classes passing, Vite production build
-successful. The backend suite covers the enterprise security lifecycle, a real-HTTP
+successful. The backend suite covers the security lifecycle, a real-HTTP
 consecutive-mutation CSRF cookie test, and two encryption-at-rest tests.
 
 ## Run with Docker
@@ -210,16 +213,16 @@ use an external key and managed database), and tighten `app.cors.allowed-origins
 - Async `ffmpeg` export to MP4/GIF/MP3 at 480p/720p/1080p/4K
 - Optional AI features: Anthropic-powered edit assistant with deterministic rule-engine fallback, auto-captions via Whisper CLI, background removal via `rembg`, macOS `say` voiceovers, thumbnail scene labels
 
-## Honest scope / not yet included
+## Limitations and not yet included
 
-These controls make Reelo suitable for a controlled team pilot or internal
-deployment; they are not a substitute for formal SOC 2/ISO 27001 certification.
-Still out of scope: SSO/SAML/OIDC and SCIM, MFA/passkeys, fine-grained per-project
-ACLs or multi-tenant isolation, external KMS/Vault integration or key rotation,
-Postgres/Flyway migrations, object storage, antivirus scanning of uploads, email
-notifications, distributed rate limiting and load/penetration testing. The CSP
-allows inline styles/scripts because the existing React UI and Vite dev tooling use
-them. H2 is a local file database and not a clustered production database.
+Reelo is an early-stage project. It does not yet have SSO/SAML/OIDC or SCIM,
+MFA/passkeys, fine-grained per-project ACLs, multi-tenant isolation, external
+KMS/Vault integration or key rotation, Postgres/Flyway migrations, object storage,
+antivirus scanning, email notifications, distributed rate limiting, or formal
+load/penetration testing. The CSP allows inline styles/scripts because the existing
+React UI and Vite dev tooling use them. H2 is a local file database and not a
+clustered production database, and the project has no SOC 2 or ISO 27001
+certification.
 
 ## License
 
@@ -251,5 +254,5 @@ curl -sS -c "$JAR" -b "$JAR" -H "X-CSRF-Token: $CSRF" -H 'Content-Type: applicat
 curl -sS -b "$JAR" "$BASE/api/admin/audit?limit=20"
 ```
 
-See [`API_CONTRACT.md`](./API_CONTRACT.md) for editor endpoints and the enterprise
-auth/admin endpoints.
+See [`API_CONTRACT.md`](./API_CONTRACT.md) for editor endpoints and the
+authentication/admin endpoints.

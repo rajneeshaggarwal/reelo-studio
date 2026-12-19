@@ -1,6 +1,6 @@
 # Reelo — Frontend
 
-React 18 + Vite + TypeScript single-page app for the Reelo enterprise video
+React 18 + Vite + TypeScript single-page app for the Reelo self-hosted video
 editor, wired to the Spring Boot backend described in [`../API_CONTRACT.md`](../API_CONTRACT.md).
 
 ## Stack

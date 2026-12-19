@@ -92,5 +92,5 @@ management:
 info:
   app:
     name: Reelo
-    edition: Enterprise
+    edition: Self-hosted
     version: 0.2.0

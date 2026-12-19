@@ -35,7 +35,7 @@ public final class AccountRules {
     }
 
     /**
-     * Enterprise baseline: 12-128 chars with upper, lower, digit and symbol.
+     * Password baseline: 12-128 chars with upper, lower, digit and symbol.
      * Returns the original password untouched (callers hash it, never store it).
      */
     public static String requireStrongPassword(String password) {

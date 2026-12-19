@@ -1,4 +1,4 @@
-# Reelo Enterprise — API Contract
+# Reelo — API Contract
 
 Base URL: `http://localhost:8080/api`
 Static files: `http://localhost:8080/files/**` (uploaded media, thumbnails, exports)
@@ -115,7 +115,7 @@ Front end flow: create project → upload media → edit timeline (PUT) → POST
 
 ---
 
-# Enterprise API (authentication, RBAC, audit)
+# Authentication, RBAC and audit API
 
 All `/api/**` and `/files/**` endpoints now require an authenticated session unless
 noted public. The previous editor endpoints are unchanged for authorized users.
